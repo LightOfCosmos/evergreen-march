@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1b2a1a" />
+<title>翡翠边境 · 翠谷关 | Evergreen March</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="game" width="1280" height="720" aria-label="翡翠边境塔防游戏画面"></canvas>
+    <div class="canvas-shade" aria-hidden="true"></div>
+
+    <header id="hud" class="hud is-hidden">
+      <div class="hud-brand">
+        <div class="crest" aria-hidden="true">
+          <svg viewBox="0 0 48 54"><path d="M24 2 44 9v18c0 12-8.2 20.4-20 25C12.2 47.4 4 39 4 27V9L24 2Z" fill="#1d3b2a" stroke="#d8b96b" stroke-width="2.4"/><path d="M24 8 38 13v14c0 8.6-5.6 14.8-14 18.3C15.6 41.8 10 35.6 10 27V13L24 8Z" fill="#315d3d"/><path d="m24 14 3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1L24 14Z" fill="#e6c46c"/></svg>
+        </div>
+        <div class="brand-type">
+          <span class="brand-cn">翡翠边境</span>
+          <span class="brand-en">EVERGREEN MARCH</span>
+        </div>
+      </div>
+
+      <div class="wave-chip">
+        <span class="wave-kicker">战役</span>
+        <span id="hudWave">第 1 / 15 波</span>
+        <span id="hudWaveState" class="wave-state">准备中</span>
+      </div>
+
+      <div class="hud-right">
+        <div class="resource gold" title="金币：建造与升级防御塔">
+          <span class="res-icon coin" aria-hidden="true"><i></i></span>
+          <span id="hudGold">300</span>
+        </div>
+        <div class="resource hearts" title="王国防线生命">
+          <span class="res-icon heart" aria-hidden="true"></span>
+          <span id="hudLives">20</span>
+        </div>
+        <div class="hud-sep"></div>
+        <button id="pauseBtn" class="icon-btn" title="暂停 / 继续 (空格)" aria-label="暂停">
+          <svg class="ico-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg>
+        </button>
+        <button id="speedBtn" class="icon-btn speed-btn" title="切换速度 (F)" aria-label="切换游戏速度"><span id="speedText">1×</span></button>
+        <button id="soundBtn" class="icon-btn" title="声音开关 (M)" aria-label="声音开关">
+          <svg class="ico-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.7 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="ico-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="helpBtn" class="icon-btn" title="玩法说明" aria-label="玩法说明">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.1 15.6a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm1.5-5.1c-.8.5-1.1 1-1.1 2.1h-2c0-1.8.6-2.7 1.9-3.5.8-.5 1.2-1 1.2-1.8 0-1-.7-1.7-1.8-1.7-1 0-1.7.5-2 1.4l-1.9-.8C8.4 6.2 9.8 5 12 5c2.3 0 3.9 1.3 3.9 3.3 0 1.6-.8 2.6-2.3 3.2Z"/></svg>
+        </button>
+        <button id="fullBtn" class="icon-btn" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="waveCall" class="wave-call is-hidden">
+      <div class="wave-call-top">
+        <span id="waveCallKicker">下一波</span>
+        <span id="waveCallSub">准备迎战</span>
+      </div>
+      <div id="waveCallBody" class="wave-call-body">
+        <strong id="waveCallTime">12</strong><span>秒</span>
+      </div>
+      <button id="callBtn" class="call-btn">提前出击 <b id="callBonus">+12</b></button>
+    </div>
+
+    <div id="enemyPreview" class="enemy-preview is-hidden">
+      <span class="preview-label">来袭</span>
+      <div id="previewIcons" class="preview-icons"></div>
+    </div>
+
+    <div id="hint" class="hint is-hidden">
+      <span class="hint-gem"></span>
+      <span id="hintText"></span>
+    </div>
+
+    <div id="radialMenu" class="radial-menu is-hidden" aria-label="建造防御塔">
+      <div class="radial-hub"><span>建造</span></div>
+      <button class="radial-btn rb-north" data-type="archer" title="精灵箭塔">
+        <span class="rb-icon"><svg viewBox="0 0 48 48"><path d="M15 42h18v-7H15z" fill="#8f7352"/><path d="M18 35V17h12v18" fill="#765334"/><path d="M15 18h18l-3-8H18l-3 8Z" fill="#4f8b4c"/><path d="M20 10h8v4h-8z" fill="#d8b36c"/><path d="M24 20v9M20 23h8" stroke="#f1d9a5" stroke-width="2"/></svg><b></b></span>
+        <span class="rb-name">箭塔</span><span class="rb-cost"><i class="mini-coin"></i>75</span>
+      </button>
+      <button class="radial-btn rb-east" data-type="barracks" title="铁卫兵营">
+        <span class="rb-icon"><svg viewBox="0 0 48 48"><path d="M10 42V23l14-7 14 7v19" fill="#855f40"/><path d="M8 23 24 13l16 10H8Z" fill="#a9473b"/><path d="M17 42V29h14v13" fill="#3d2d22"/><path d="M20 33h8v9h-8z" fill="#c9a36a"/><path d="M24 12V5M24 4l7 2-7 3V4Z" fill="#d8b96b"/></svg></span>
+        <span class="rb-name">兵营</span><span class="rb-cost"><i class="mini-coin"></i>95</span>
+      </button>
+      <button class="radial-btn rb-south" data-type="mage" title="秘法塔">
+        <span class="rb-icon"><svg viewBox="0 0 48 48"><path d="M14 42h20l-3-18H17l-3 18Z" fill="#6d5a8e"/><path d="M17 24h14l-2-9h-10l-2 9Z" fill="#8b76b1"/><path d="m24 5 5 11-5 6-5-6 5-11Z" fill="#8fe1ef"/><circle cx="24" cy="13" r="2" fill="#fff"/></svg></span>
+        <span class="rb-name">法塔</span><span class="rb-cost"><i class="mini-coin"></i>110</span>
+      </button>
+      <button class="radial-btn rb-west" data-type="artillery" title="矮人炮台">
+        <span class="rb-icon"><svg viewBox="0 0 48 48"><path d="M9 36h30v6H9z" fill="#6b4a2f"/><circle cx="19" cy="34" r="9" fill="#75604d"/><circle cx="19" cy="34" r="4" fill="#34291e"/><path d="m24 30 16-10 4 6-16 9-4-5Z" fill="#434b4c"/><path d="M37 20l5-3 3 5-4 4-4-6Z" fill="#d8b36c"/></svg></span>
+        <span class="rb-name">炮台</span><span class="rb-cost"><i class="mini-coin"></i>130</span>
+      </button>
+      <button id="radialClose" class="radial-close" aria-label="关闭建造菜单">×</button>
+    </div>
+
+    <aside id="towerPanel" class="tower-panel is-hidden">
+      <button id="panelClose" class="panel-close" aria-label="关闭">×</button>
+      <div class="tp-head">
+        <div id="tpIcon" class="tp-icon"></div>
+        <div>
+          <div id="tpName" class="tp-name">精灵箭塔</div>
+          <div id="tpLevel" class="tp-level"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <p id="tpDesc" class="tp-desc">快速射击，能够攻击飞行敌人。</p>
+      <div id="tpStats" class="tp-stats"></div>
+      <div class="tp-actions">
+        <button id="upgradeBtn" class="btn-upgrade"><span id="upgradeLabel">升级</span><b id="upgradeCost"><i class="mini-coin"></i>90</b></button>
+        <button id="sellBtn" class="btn-sell">拆除 <b id="sellValue">+45</b></button>
+      </div>
+    </aside>
+
+    <div id="spellBar" class="spell-bar is-hidden">
+      <div class="spell-slot">
+        <button id="meteorBtn" class="spell-btn meteor" aria-label="流星火雨">
+          <svg viewBox="0 0 48 48"><path d="M30 6c3 7-2 10 2 15 2-4 5-6 8-6-1 10-8 17-17 17-7 0-13-5-13-12 0-6 4-10 10-12-1 5 1 7 4 8-3-6 1-9 6-10Z" fill="#f4c45e"/><path d="M22 20c4 1 4 6 2 9 4-2 6-7 4-11-1 3-3 3-6 2Z" fill="#d95239"/><path d="m30 6 5-4M35 11h6" stroke="#ffdf8a" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <span class="spell-key">Q</span>
+          <span id="meteorCd" class="spell-cd"></span>
+        </button>
+        <span class="spell-label">流星火雨</span>
+      </div>
+      <div class="spell-slot">
+        <button id="reinforceBtn" class="spell-btn reinforce" aria-label="呼叫援军">
+          <svg viewBox="0 0 48 48"><path d="m10 38 22-22 6 6-22 22-8 2 2-8Z" fill="#d9d2ba"/><path d="M9 41 17 33l4 4-8 8-4-4Z" fill="#744a2e"/><path d="M30 8 41 19M27 11l4-4 9 9-4 4" stroke="#f0d78e" stroke-width="3" stroke-linecap="round"/><path d="M11 12 22 23M8 15l4-4 9 9-4 4" stroke="#f0d78e" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="spell-key">E</span>
+          <span id="reinforceCd" class="spell-cd"></span>
+        </button>
+        <span class="spell-label">呼叫援军</span>
+      </div>
+      <div id="aimHint" class="aim-hint is-hidden">点击战场释放 <b>右键取消</b></div>
+    </div>
+
+    <div id="toastLayer" class="toast-layer" aria-live="polite"></div>
+
+    <div id="pauseBanner" class="pause-banner is-hidden">
+      <span>游戏已暂停</span><small>按空格继续</small>
+    </div>
+
+    <section id="startScreen" class="overlay start-screen">
+      <div class="start-vignette"></div>
+      <div class="start-content">
+        <div class="start-eyebrow"><span></span>翡翠王国 · 北境战记<span></span></div>
+        <div class="logo-wrap">
+          <div class="logo-ornament left"></div>
+          <div class="logo-ornament right"></div>
+          <h1 class="game-logo">翡翠边境</h1>
+          <h2 class="game-logo-en">EVERGREEN MARCH</h2>
+        </div>
+        <p class="start-sub">兽人战鼓已响彻翠谷。<br>守住古道，别让它们踏进王国的最后一道门。</p>
+        <div class="chapter-line"><i></i><span>第一章 · 翠谷关</span><i></i></div>
+        <div class="difficulty-picker" id="difficultyPicker" role="group" aria-label="选择难度">
+          <button class="difficulty-btn is-active" data-diff="normal">
+            <b>标准</b><span>20 生命 · 推荐</span>
+          </button>
+          <button class="difficulty-btn" data-diff="hero">
+            <b>英雄</b><span>10 生命 · 强敌</span>
+          </button>
+        </div>
+        <div class="start-actions">
+          <button id="startBtn" class="btn-primary">
+            <span class="btn-shine"></span>
+            <span class="btn-main">开始守卫</span>
+            <span class="btn-sub">BEGIN THE DEFENSE</span>
+          </button>
+          <div class="start-secondary">
+            <button id="startHelpBtn" class="btn-ghost">玩法说明</button>
+            <button id="startSoundBtn" class="btn-ghost">声音：开启</button>
+          </div>
+        </div>
+        <div class="start-meta">
+          <span id="bestRecord">尚无战绩</span>
+          <span class="meta-dot"></span>
+          <span>15 波战役 + 无尽模式</span>
+          <span class="meta-dot"></span>
+          <span>无需安装 · 离线可玩</span>
+        </div>
+      </div>
+      <div class="start-footer">
+        <span>鼠标点击建造 · 1–4 快速建造 · Q 流星 · E 援军 · 空格暂停</span>
+      </div>
+    </section>
+
+    <section id="helpScreen" class="overlay modal-overlay is-hidden" aria-modal="true" role="dialog">
+      <div class="modal-card help-card">
+        <button id="helpClose" class="modal-close" aria-label="关闭说明">×</button>
+        <div class="modal-kicker">FIELD MANUAL</div>
+        <h2>守卫者手册</h2>
+        <div class="help-grid">
+          <article>
+            <div class="help-icon archer-mini"></div>
+            <h3>精灵箭塔 <span>75</span></h3>
+            <p>射速快、单体输出，可攻击飞行单位。前期最可靠的火力。</p>
+          </article>
+          <article>
+            <div class="help-icon barracks-mini"></div>
+            <h3>铁卫兵营 <span>95</span></h3>
+            <p>派出士兵在道路上拦截敌人。士兵会复活，升级后可同时拦更多人。</p>
+          </article>
+          <article>
+            <div class="help-icon mage-mini"></div>
+            <h3>秘法塔 <span>110</span></h3>
+            <p>魔法攻击无视护甲，对重甲单位尤其有效。三级法术会溅射。</p>
+          </article>
+          <article>
+            <div class="help-icon artillery-mini"></div>
+            <h3>矮人炮台 <span>130</span></h3>
+            <p>投掷炸弹造成范围伤害，专治密集地面部队。无法攻击飞行单位。</p>
+          </article>
+        </div>
+        <div class="help-columns">
+          <div>
+            <h3 class="help-h3">法术与援军</h3>
+            <p><b class="hotkey">Q</b> 流星火雨：指定区域造成大量魔法伤害并点燃敌人。</p>
+            <p><b class="hotkey">E</b> 呼叫援军：在战场上召唤三名临时民兵，拦住漏网之鱼。</p>
+            <p>法术冷却结束前无法再次释放。冷却时间会显示在按钮上。</p>
+          </div>
+          <div>
+            <h3 class="help-h3">经济与节奏</h3>
+            <p>击杀敌人与完成波次都会获得金币。点击石台建造，点击已有防御塔升级或拆除。</p>
+            <p>提前召唤下一波可获得额外金币。生命归零则防线失守。</p>
+            <p><b class="hotkey">空格</b> 暂停　<b class="hotkey">F</b> 加速　<b class="hotkey">M</b> 静音　<b class="hotkey">Esc</b> 取消</p>
+          </div>
+        </div>
+        <button id="helpOk" class="btn-primary small"><span class="btn-main">明白了</span></button>
+      </div>
+    </section>
+
+    <section id="endScreen" class="overlay end-screen is-hidden" aria-modal="true" role="dialog">
+      <div class="end-glow"></div>
+      <div class="modal-card end-card">
+        <div id="endKicker" class="modal-kicker">VICTORY</div>
+        <h2 id="endTitle">翠谷守住了</h2>
+        <div id="endStars" class="end-stars"><span>★</span><span>★</span><span>★</span></div>
+        <p id="endMessage" class="end-message">兽人潮水退去，王国的旗帜仍在风中飘扬。</p>
+        <div class="end-stats">
+          <div><span>抵达波次</span><b id="endWave">15</b></div>
+          <div><span>击败敌军</span><b id="endKills">0</b></div>
+          <div><span>剩余生命</span><b id="endLives">20</b></div>
+          <div><span>得分</span><b id="endScore">0</b></div>
+        </div>
+        <div class="end-actions">
+          <button id="endPrimaryBtn" class="btn-primary small"><span class="btn-main">再守一次</span></button>
+          <button id="endSecondaryBtn" class="btn-ghost">返回标题</button>
+          <button id="endEndlessBtn" class="btn-ghost is-hidden">进入无尽模式</button>
+        </div>
+        <div id="endRecord" class="end-record"></div>
+      </div>
+    </section>
+
+    <div id="loading" class="loading"><span class="loading-ring"></span><span>正在绘制翠谷…</span></div>
+  </div>
+</div>
+<script src="js/game.js"></script>
+</body>
+</html>
